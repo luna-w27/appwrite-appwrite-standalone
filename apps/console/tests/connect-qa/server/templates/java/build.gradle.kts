@@ -1,0 +1,19 @@
+// Minimal runnable project for the Java connect snippet; the workflow copies
+// the snippet's src/main/java/Main.java on top and runs `gradle run`.
+plugins {
+  java
+  application
+}
+
+repositories {
+  mavenCentral()
+}
+
+dependencies {
+  implementation("io.appwrite:sdk-for-kotlin:25.0.0")
+  implementation("com.google.code.gson:gson:2.15.0")
+}
+
+application {
+  mainClass.set("Main")
+}

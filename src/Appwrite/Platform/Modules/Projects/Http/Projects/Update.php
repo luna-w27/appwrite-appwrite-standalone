@@ -1,0 +1,80 @@
+<?php
+
+namespace Appwrite\Platform\Modules\Projects\Http\Projects;
+
+use Appwrite\Extend\Exception;
+use Appwrite\Utopia\Request;
+use Appwrite\Utopia\Response;
+use Utopia\Database\Database;
+use Utopia\Database\Document;
+use Utopia\Database\Validator\UID;
+use Utopia\Platform\Scope\HTTP;
+use Utopia\Validator\Text;
+use Utopia\Validator\URL;
+
+class Update extends Action
+{
+    use HTTP;
+
+    public static function getName()
+    {
+        return 'updateProject';
+    }
+
+    public function __construct()
+    {
+        $this
+            ->setHttpMethod(Action::HTTP_REQUEST_METHOD_PATCH)
+            ->setHttpPath('/v1/projects/:projectId')
+            ->desc('Update project')
+            ->groups(['api', 'projects'])
+            ->label('scope', 'projects.write')
+            ->label('audits.event', 'projects.update')
+            ->label('audits.resource', 'project/{request.projectId}')
+            ->param('projectId', '', new UID(), 'Project unique ID.')
+            ->param('name', null, new Text(128), 'Project name. Max length: 128 chars.')
+            ->param('description', '', new Text(256), 'Project description. Max length: 256 chars.', true)
+            ->param('logo', '', new Text(1024), 'Project logo.', true)
+            ->param('url', '', new URL(), 'Project URL.', true)
+            ->param('legalName', '', new Text(256), 'Project legal name. Max length: 256 chars.', true)
+            ->param('legalCountry', '', new Text(256), 'Project legal country. Max length: 256 chars.', true)
+            ->param('legalState', '', new Text(256), 'Project legal state. Max length: 256 chars.', true)
+            ->param('legalCity', '', new Text(256), 'Project legal city. Max length: 256 chars.', true)
+            ->param('legalAddress', '', new Text(256), 'Project legal address. Max length: 256 chars.', true)
+            ->param('legalTaxId', '', new Text(256), 'Project legal tax ID. Max length: 256 chars.', true)
+            ->inject('request')
+            ->inject('response')
+            ->inject('dbForPlatform')
+            ->callback($this->action(...));
+    }
+
+    public function action(string $projectId, string $name, string $description, string $logo, string $url, string $legalName, string $legalCountry, string $legalState, string $legalCity, string $legalAddress, string $legalTaxId, Request $request, Response $response, Database $dbForPlatform)
+    {
+        $project = $dbForPlatform->getDocument('projects', $projectId);
+
+        if ($project->isEmpty()) {
+            throw new Exception(Exception::PROJECT_NOT_FOUND);
+        }
+
+        $optional = \array_intersect_key([
+            'description' => $description,
+            'logo' => $logo,
+            'url' => $url,
+            'legalName' => $legalName,
+            'legalCountry' => $legalCountry,
+            'legalState' => $legalState,
+            'legalCity' => $legalCity,
+            'legalAddress' => $legalAddress,
+            'legalTaxId' => $legalTaxId,
+        ], $request->getParams());
+
+        $project = $dbForPlatform->updateDocument('projects', $project->getId(), new Document([
+            ...$optional,
+            'name' => $name,
+            'search' => implode(' ', [$projectId, $name]),
+        ]));
+        $dbForPlatform->purgeCachedDocument('projects', $project->getId());
+
+        $response->dynamic($project, Response::MODEL_PROJECT);
+    }
+}

@@ -1,0 +1,308 @@
+{
+  "services": [
+    {
+      "name": "Identity",
+      "runner": "e2e",
+      "suites": [
+        {
+          "name": "Account",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Users",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Tokens",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Avatars",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Locale",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Health",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Console",
+          "functional": true,
+          "processes": null
+        }
+      ]
+    },
+    {
+      "name": "Databases",
+      "runner": "e2e-large",
+      "functional": false,
+      "processes": 3,
+      "documentsdb": true,
+      "embedding": true
+    },
+    {
+      "name": "TablesDB",
+      "runner": "e2e-large",
+      "functional": false,
+      "processes": 3
+    },
+    {
+      "name": "Functions",
+      "runner": "e2e",
+      "functional": false,
+      "processes": null
+    },
+    {
+      "name": "Schedules",
+      "runner": "e2e",
+      "suites": [
+        {
+          "name": "FunctionsSchedule",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "VCSGitHub",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "VCSEntire",
+          "functional": false,
+          "processes": null
+        },
+        {
+          "name": "VCSOrigin",
+          "functional": false,
+          "processes": null
+        }
+      ]
+    },
+    {
+      "name": "Events",
+      "runner": "e2e",
+      "suites": [
+        {
+          "name": "Messaging",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Notifications",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Webhooks",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "ProjectWebhooks",
+          "functional": false,
+          "processes": null
+        },
+        {
+          "name": "Storage",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "GraphQL",
+          "functional": false,
+          "processes": null
+        }
+      ]
+    },
+    {
+      "name": "Platform",
+      "runner": "e2e",
+      "suites": [
+        {
+          "name": "Project",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Organization",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Presences",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Usage",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Advisor",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Reviews",
+          "functional": false,
+          "processes": null
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "runner": "e2e",
+      "documentsdb": true,
+      "suites": [
+        {
+          "name": "Alerts",
+          "functional": true,
+          "processes": null
+        },
+        {
+          "name": "Migrations",
+          "functional": true,
+          "processes": 1
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "runner": "e2e",
+      "functional": true,
+      "processes": null,
+      "shared": true,
+      "documentsdb": true
+    },
+    {
+      "name": "Realtime",
+      "runner": "e2e",
+      "functional": false,
+      "processes": null,
+      "documentsdb": true
+    },
+    {
+      "name": "Sites",
+      "runner": "e2e",
+      "functional": true,
+      "processes": null
+    },
+    {
+      "name": "Proxy",
+      "runner": "e2e",
+      "functional": true,
+      "processes": null
+    },
+    {
+      "name": "Teams",
+      "runner": "e2e",
+      "functional": true,
+      "processes": null
+    },
+    {
+      "name": "Videos",
+      "runner": "e2e",
+      "functional": true,
+      "processes": null
+    },
+    {
+      "name": "VCSGitea",
+      "runner": "e2e",
+      "functional": false,
+      "processes": null
+    },
+    {
+      "name": "Mqtt",
+      "runner": "e2e",
+      "functional": false,
+      "processes": 1
+    }
+  ],
+  "groups": [
+    {
+      "label": "Abuse",
+      "group": "abuseEnabled",
+      "path": "/usr/src/code/tests/e2e",
+      "options_abuse": "enabled",
+      "storage_antivirus": "disabled",
+      "compose_profiles": "",
+      "wait": "",
+      "services": ["Identity", "Realtime", "Videos"]
+    },
+    {
+      "label": "Screenshots",
+      "group": "screenshots",
+      "path": "/usr/src/code/tests/e2e/Services/Sites",
+      "options_abuse": "disabled",
+      "storage_antivirus": "disabled",
+      "compose_profiles": "",
+      "wait": "executor",
+      "services": ["Sites"]
+    },
+    {
+      "label": "Antivirus",
+      "group": "antivirus",
+      "path": "/usr/src/code/tests/e2e/Services/Storage",
+      "options_abuse": "disabled",
+      "storage_antivirus": "enabled",
+      "compose_profiles": "antivirus",
+      "wait": "clamav",
+      "services": ["Events"]
+    },
+    {
+      "label": "S3 Storage",
+      "group": "s3",
+      "path": "/usr/src/code/tests/e2e/Services",
+      "options_abuse": "disabled",
+      "storage_antivirus": "disabled",
+      "compose_profiles": "s3",
+      "wait": "executor",
+      "storage_device": "s3",
+      "services": ["Functions", "Platform", "Events", "Videos"]
+    },
+    {
+      "label": "Response Cache",
+      "group": "responseCache",
+      "path": "/usr/src/code/tests/e2e/Services/Storage",
+      "options_abuse": "disabled",
+      "storage_antivirus": "disabled",
+      "compose_profiles": "s3",
+      "wait": "",
+      "storage_cache_percent": "50",
+      "worker_per_core": "1",
+      "services": [
+        "Events"
+      ]
+    },
+    {
+      "label": "Usage Outage",
+      "group": "usageOutage",
+      "path": "/usr/src/code/tests/e2e/Services/Usage",
+      "options_abuse": "disabled",
+      "storage_antivirus": "disabled",
+      "compose_profiles": "",
+      "wait": "",
+      "services": ["Platform"]
+    },
+    {
+      "label": "Queue Retry",
+      "group": "queueRetry",
+      "path": "/usr/src/code/tests/e2e/Services",
+      "options_abuse": "disabled",
+      "storage_antivirus": "disabled",
+      "compose_profiles": "mongodb",
+      "wait": "executor",
+      "services": ["Functions", "Events", "Projects"]
+    }
+  ]
+}
